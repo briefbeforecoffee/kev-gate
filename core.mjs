@@ -46,7 +46,7 @@ export function match(items, terms = [], cves = []) {
     t.some((x) => `${i.vendor} ${i.product} ${i.name}`.toLowerCase().includes(x)));
 }
 
-const clean = (s) => String(s ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 300); // feed text is untrusted: one line, no control characters
+export const clean = (s) => String(s ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").slice(0, 300); // feed text is untrusted: one line, no control characters
 
 export function line(i) {
   i = Object.fromEntries(Object.entries(i).map(([k, v]) => [k, clean(v)]));

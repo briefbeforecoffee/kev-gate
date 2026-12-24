@@ -14,12 +14,23 @@ async function getJson(url) {
   return data;
 }
 
+const is = (v, re) => typeof v === "string" && re.test(v);
+const validItem = (i) => is(i?.cve, /^CVE-\d{4}-\d{4,}$/) && is(i.added, /^\d{4}-\d{2}-\d{2}$/) &&
+  ["vendor", "product", "name", "ransomware"].every((k) => typeof i[k] === "string" && i[k]);
+
 /** Last 30 days of exploited flaws from the Brief Before Coffee feed. */
 export async function recent() {
   const d = await getJson(FEED);
   // A feed that could not read its source must never look like "no flaws found".
-  if (!Array.isArray(d.items) || d.catalogVersion === "unavailable") throw new Error("the feed has no data right now (upstream unavailable)");
-  return { catalogVersion: d.catalogVersion, days: d.days, items: d.items || [] };
+  if (!Array.isArray(d?.items) || !d.items.length || d.catalogVersion === "unavailable") throw new Error("the feed has no data right now (upstream unavailable)");
+  // Never echo catalogVersion before it matches the format: untrusted text could inject workflow commands.
+  const date = is(d.catalogVersion, /^\d{4}\.\d{2}\.\d{2}$/) ? d.catalogVersion.replaceAll(".", "-") : "";
+  if (!date || isNaN(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) throw new Error("the feed's catalogVersion is not a YYYY.MM.DD date");
+  // CISA has never gone 30 days without an addition (longest gap 26), so anything older is a stuck feed.
+  if (date < sinceDate(30)) throw new Error(`the feed is stale (catalogue ${d.catalogVersion} is more than 30 days old)`);
+  const bad = d.items.filter((i) => !validItem(i)).length;
+  if (bad) throw new Error(`the feed has ${bad} malformed item(s)`);
+  return { catalogVersion: d.catalogVersion, days: d.days, items: d.items };
 }
 
 /** Whole CISA catalogue (older entries), normalised to the same shape as the feed. */

@@ -16,6 +16,9 @@
   "engines": {
     "node": ">=18"
   },
+  "scripts": {
+    "test": "node --test"
+  },
   "license": "MIT",
   "homepage": "https://briefbeforecoffee.com/api",
   "repository": "github:briefbeforecoffee/kev-gate",

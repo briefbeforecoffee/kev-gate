@@ -45,6 +45,13 @@ export async function fullCatalogue() {
   }));
 }
 
+export const addedWithin = (items, days, now) => items.filter((i) => i.added >= sinceDate(days, now));
+
+export const MAX_DAYS = 30; // the feed holds 30 days
+export const clampDays = (days, fallback) => Math.min(Math.max(Number(days) || fallback, 1), MAX_DAYS);
+
+export const MIN_TERM_LENGTH = 3; // shorter watch terms match too much; callers report them as not checked
+
 export function sinceDate(days, now = new Date()) {
   return new Date(now.getTime() - days * 86400000).toISOString().slice(0, 10);
 }
@@ -68,8 +75,10 @@ export function match(items, terms = [], cves = []) {
 
 export const clean = (s) => String(s ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").slice(0, 300); // feed text is untrusted: one line, no control characters
 
+export const isRansomware = (i) => i.ransomware === "Known";
+
 export function line(i) {
   i = Object.fromEntries(Object.entries(i).map(([k, v]) => [k, clean(v)]));
   return `${i.cve} | ${i.vendor} ${i.product} | added ${i.added}, fix due ${i.due}` +
-    `${i.ransomware === "Known" ? " | used in ransomware" : ""}${i.advisory ? ` | fix: ${i.advisory}` : ""}`;
+    `${isRansomware(i) ? " | used in ransomware" : ""}${i.advisory ? ` | fix: ${i.advisory}` : ""}`;
 }

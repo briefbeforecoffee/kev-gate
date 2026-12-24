@@ -1,0 +1,38 @@
+# kev-gate: free exploited-flaw tools
+
+Fail your build, or ask your coding agent, when a vulnerability attackers are **actively exploiting right now** matches your stack. Data: CISA's Known Exploited Vulnerabilities catalogue, served as a free JSON API by [Brief Before Coffee](https://briefbeforecoffee.com/api). No key, no sign-up.
+
+## GitHub Action
+
+```yaml
+- uses: briefbeforecoffee/kev-gate@v1
+  with:
+    watch: "openssh, nginx, fortinet"   # or watch-file: .kev-watch (one name per line)
+    days: 7                             # look back 1-30 days
+    fail-on: new                        # new | ransomware | never
+    ignore: CVE-2026-0000               # CVEs you have assessed and accepted
+```
+
+The step fails when a matching flaw was added in the window and writes a summary on the run page. See `examples/exploited-flaw-gate.yml`.
+
+## MCP server (coding agents)
+
+Needs Node 18+. Add to your MCP client config:
+
+```json
+{ "mcpServers": { "brief-before-coffee": { "command": "npx", "args": ["-y", "github:briefbeforecoffee/kev-gate"] } } }
+```
+
+Tools: `recent_exploited_flaws`, `check_stack`, `lookup_cve`. Try: "Check my stack (openssh, nginx, fortinet) against the exploited-flaw list and tell me what to patch first."
+
+## The API
+
+`GET https://briefbeforecoffee.com/api/v1/exploited?days=7&vendor=fortinet` returns `{catalogVersion, days, count, items[]}` with `cve, vendor, product, name, added, due, ransomware, advisory`. v1 is stable; docs and versioning promise: https://briefbeforecoffee.com/api
+
+## Limits, honestly
+
+- Matching is by vendor/product **name**, not your exact version. A hit means "look now", then fix it or add the CVE to `ignore`. For exact version matching use Dependabot, OSV-Scanner or similar.
+- The feed holds the last 30 days; `lookup_cve` checks CISA's full catalogue directly.
+- General information, not security advice. MIT licence, no warranty.
+
+Plain-English weekly round-up of what to patch first: https://briefbeforecoffee.com

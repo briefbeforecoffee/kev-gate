@@ -1,0 +1,23 @@
+name: Exploited-flaw gate
+description: Fail the build when a vulnerability attackers are actively exploiting matches your stack. Free feed from Brief Before Coffee.
+branding: { icon: shield, color: orange }
+inputs:
+  watch: { description: "Comma-separated vendor/product names, e.g. 'openssh, apache, fortinet'", required: false, default: "" }
+  watch-file: { description: "File with one vendor/product per line", required: false, default: "" }
+  days: { description: "Look back this many days (1-30)", required: false, default: "7" }
+  fail-on: { description: "new (any match), ransomware (only ransomware-linked) or never (report only)", required: false, default: "new" }
+  ignore: { description: "Comma-separated CVE ids you have assessed and accepted", required: false, default: "" }
+outputs:
+  count: { description: "Number of matching flaws", value: "${{ steps.gate.outputs.count }}" }
+runs:
+  using: composite
+  steps:
+    - id: gate
+      shell: bash
+      env:
+        WATCH: ${{ inputs.watch }}
+        WATCH_FILE: ${{ inputs.watch-file }}
+        DAYS: ${{ inputs.days }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        IGNORE: ${{ inputs.ignore }}
+      run: node "${{ github.action_path }}/gate.mjs"

@@ -2,7 +2,7 @@
 // Brief Before Coffee exploited-flaw MCP server (stdio, zero dependencies, Node 18+).
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
-import { recent, fullCatalogue, match, sinceDate, line, clean } from "../core.mjs";
+import { recent, fullCatalogue, match, addedWithin, clampDays, isRansomware, line, clean, MAX_DAYS, MIN_TERM_LENGTH } from "../core.mjs";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]; // newest first
@@ -12,7 +12,7 @@ const TOOLS = [
     name: "recent_exploited_flaws",
     description: "List vulnerabilities that attackers are actively exploiting (CISA Known Exploited Vulnerabilities), newest first. Optionally filter by days, vendor or product keyword.",
     inputSchema: { type: "object", properties: {
-      days: { type: "number", description: "Look back this many days (1-30, default 7)" },
+      days: { type: "number", description: `Look back this many days (1-${MAX_DAYS}, default 7)` },
       keyword: { type: "string", description: "Vendor or product keyword, e.g. 'cisco' or 'fortinet'" },
       ransomware_only: { type: "boolean", description: "Only flaws known to be used in ransomware" } } },
   },
@@ -46,23 +46,23 @@ function strs(v, field) {
 async function call(name, a = {}) {
   if (a === null || typeof a !== "object") a = {};
   if (name === "recent_exploited_flaws") {
-    const days = Math.min(Math.max(Number(a.days) || 7, 1), 30);
+    const days = clampDays(a.days, 7);
     const { items, catalogVersion } = await recent();
-    let r = items.filter((i) => i.added >= sinceDate(days));
+    let r = addedWithin(items, days);
     r = match(r, strs(a.keyword ?? "", "keyword"));
-    if (a.ransomware_only) r = r.filter((i) => i.ransomware === "Known");
+    if (a.ransomware_only) r = r.filter(isRansomware);
     r.sort((x, y) => y.added.localeCompare(x.added));
     return text(`${r.length} exploited flaw(s) in the last ${days} days (catalogue ${clean(catalogVersion)}). Source: Brief Before Coffee, https://briefbeforecoffee.com/exploited\n` + (r.length ? rows(r) : ""));
   }
   if (name === "check_stack") {
-    const days = Math.min(Math.max(Number(a.days) || 30, 1), 30);
+    const days = clampDays(a.days, 30);
     const { items } = await recent();
     const products = strs(a.products, "products");
-    const terms = products.filter((t) => t.length >= 3);
-    const short = products.filter((t) => t.length < 3);
-    const skipped = short.length ? `NOT checked (under 3 characters): ${JSON.stringify(short)}\n` : "";
-    if (!terms.length) return text(skipped + "Give at least one vendor or product name of 3+ characters, e.g. [\"openssh\", \"fortinet\"].");
-    const r = match(items.filter((i) => i.added >= sinceDate(days)), terms);
+    const terms = products.filter((t) => t.length >= MIN_TERM_LENGTH);
+    const short = products.filter((t) => t.length < MIN_TERM_LENGTH);
+    const skipped = short.length ? `NOT checked (under ${MIN_TERM_LENGTH} characters): ${JSON.stringify(short)}\n` : "";
+    if (!terms.length) return text(skipped + `Give at least one vendor or product name of ${MIN_TERM_LENGTH}+ characters, e.g. ["openssh", "fortinet"].`);
+    const r = match(addedWithin(items, days), terms);
     return text(skipped + (r.length
       ? `${r.length} possible match(es). Confirm your version against each vendor advisory before acting; matching is by name only.\n` + rows(r) + "\nPlain-English weekly round-up: https://briefbeforecoffee.com"
       : `No actively exploited flaws matching ${JSON.stringify(terms)} were added in the last ${days} days.`));

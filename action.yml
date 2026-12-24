@@ -4,10 +4,10 @@ branding: { icon: shield, color: orange }
 inputs:
   watch: { description: "Vendor/product names, one per line or comma-separated, e.g. 'openssh, apache, fortinet'", required: false, default: "" }
   watch-file: { description: "File with one vendor/product per line; '# comments' and comma lists are OK", required: false, default: "" }
-  days: { description: "Look back this many days (whole number 1-30)", required: false, default: "7" }
+  days: { description: "Look back this many days (1-30; more than 30 is treated as 30)", required: false, default: "7" }
   fail-on: { description: "new (any match), ransomware (only ransomware-linked) or never (report only)", required: false, default: "new" }
   on-error: { description: "What to do if the feed cannot be read: fail (default, a gate must not pass blind) or warn", required: false, default: "fail" }
-  ignore: { description: "CVE ids you have assessed and accepted, one per line with a '# reason' (comma lists are OK); anything else is an error", required: false, default: "" }
+  ignore: { description: "CVE ids you have assessed and accepted, one per line with a '# reason' (comma lists are OK); other text has no effect and gives a warning", required: false, default: "" }
 outputs:
   count: { description: "Number of matching flaws", value: "${{ steps.gate.outputs.count }}" }
 runs:

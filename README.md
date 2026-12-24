@@ -8,7 +8,7 @@ Fail your build, or ask your coding agent, when a vulnerability attackers are **
 - uses: briefbeforecoffee/kev-gate@v1.0.1
   with:
     watch: "openssh, nginx, fortinet"   # or watch-file: .kev-watch (one name per line)
-    days: 7                             # look back 1-30 days (whole number)
+    days: 7                             # look back 1-30 days
     fail-on: new                        # new | ransomware | never
     ignore: |                           # CVEs you have assessed and accepted, one per line
       CVE-2026-0000  # why it does not affect us
@@ -17,7 +17,7 @@ Fail your build, or ask your coding agent, when a vulnerability attackers are **
 
 The step fails when a matching flaw was added in the window and writes a summary on the run page. See `examples/exploited-flaw-gate.yml`.
 
-`watch`, `watch-file` and `ignore` take one entry per line with an optional `# reason`; comma lists also work. The gate exits 0 on a pass, 1 when a matching flaw fails it, and 2 when it could not check (bad configuration, including an `ignore` entry that is not a CVE id, or an unreachable, stale or malformed feed, which `on-error: warn` downgrades to a warning).
+`watch`, `watch-file` and `ignore` take one entry per line with an optional `# reason`; comma lists also work. The gate exits 0 on a pass, 1 when a matching flaw fails it, and 2 when it could not check (a setting it cannot safely interpret, or an unreachable, stale or malformed feed, which `on-error: warn` downgrades to a warning). It also warns when the catalogue is older than your `days` window, because then it cannot find anything new.
 
 ## MCP server (coding agents)
 

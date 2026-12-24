@@ -70,13 +70,9 @@ test("empty settings mean the defaults", async () => {
 
 const invalid = {
   "unknown fail-on": { FAIL_ON: "New" },
-  "unknown on-error": { ON_ERROR: "ignore" },
   "zero days": { DAYS: "0" },
-  "31 days": { DAYS: "31" },
-  "fractional days": { DAYS: "7.5" },
+  "negative days": { DAYS: "-5" },
   "non-numeric days": { DAYS: "week" },
-  "an ignore entry that is not a CVE id": { IGNORE: "openssh" },
-  "an ignore reason without #": { IGNORE: "CVE-2026-1111 not reachable" },
   "no watchlist": { WATCH: "" },
   "only too-short watch terms": { WATCH: "ab" },
   "a missing watch file": { WATCH_FILE: "/nonexistent/kev-watch" },
@@ -94,6 +90,33 @@ for (const [name, env] of Object.entries(invalid)) {
     }
   });
 }
+
+test("more than 30 days warns and checks 30", async () => {
+  const r = await gate({ DAYS: "90" }, feed({ items: [item({ added: daysAgo(29) })] }));
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /^::warning::DAYS is 90/m);
+});
+
+test("an unknown on-error warns and still fails on a broken feed", async () => {
+  const r = await gate({ ON_ERROR: "Warn\n::warning::injected" }, feed({ items: [] }));
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /^::warning::ON_ERROR must be/m);
+  assert.doesNotMatch(r.out, /^::warning::injected/m);
+});
+
+test("an ignore entry that is not a CVE id warns and ignores nothing", async () => {
+  const r = await gate({ IGNORE: "CVE-2026-1111 not reachable" });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /^::warning::These IGNORE entries/m);
+});
+
+test("a catalogue older than the window warns that nothing new could be found", async () => {
+  const old = feed({ catalogVersion: version(10), items: [item({ added: daysAgo(10) })] });
+  const stuck = await gate({}, old);
+  assert.equal(stuck.code, 0, stuck.out);
+  assert.match(stuck.out, /^::warning::The catalogue .* older than your 7-day window/m);
+  assert.doesNotMatch((await gate({ DAYS: "14" }, old)).out, /::warning::/);
+});
 
 test("a configuration error is reported even when the feed is unreachable", async () => {
   const r = await gate({ BBC_KEV_URL: await unreachable(), WATCH: "ab", ON_ERROR: "warn" });

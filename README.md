@@ -36,8 +36,8 @@ Tools: `recent_exploited_flaws`, `check_stack`, `lookup_cve`. Try: "Check my sta
 ## Security notes
 
 - No dependencies, no install scripts. Pin the Action to a full commit SHA if your policy requires it.
-- Feed text is treated as untrusted: it is stripped of control characters before being shown, and the Action never executes it.
-- Watch terms under 3 characters are ignored (they match far too much).
+- Feed text is treated as untrusted: it is stripped of control characters before being shown, and the Action never executes it. MCP replies also label feed rows as data rather than instructions, which reduces but does not prevent prompt injection.
+- Watch terms under 3 characters are ignored (they match far too much). The MCP `check_stack` tool names them as not checked, and refuses more than 50 products instead of dropping some.
 
 ## Limits, honestly
 

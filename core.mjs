@@ -36,6 +36,8 @@ export async function recent() {
 /** Whole CISA catalogue (older entries), normalised to the same shape as the feed. */
 export async function fullCatalogue() {
   const d = await getJson(CISA);
+  // An empty, cut-short or partly unreadable catalogue must never look like "not on the list".
+  if (!Array.isArray(d?.vulnerabilities) || !d.vulnerabilities.length || d.count !== d.vulnerabilities.length || d.vulnerabilities.some((v) => !/^CVE-\d{4}-\d{4,}$/i.test(v?.cveID))) throw new Error("the CISA catalogue has no usable data right now");
   return d.vulnerabilities.map((v) => ({
     cve: v.cveID, vendor: v.vendorProject, product: v.product, name: v.vulnerabilityName,
     added: v.dateAdded, due: v.dueDate, ransomware: v.knownRansomwareCampaignUse,
@@ -57,7 +59,7 @@ export function match(items, terms = [], cves = []) {
     t.some((x) => `${i.vendor} ${i.product} ${i.name}`.toLowerCase().includes(x)));
 }
 
-const clean = (s) => String(s ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 300); // feed text is untrusted: one line, no control characters
+export const clean = (s) => String(s ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").slice(0, 300); // feed text is untrusted: one line, no control characters
 
 export function line(i) {
   i = Object.fromEntries(Object.entries(i).map(([k, v]) => [k, clean(v)]));

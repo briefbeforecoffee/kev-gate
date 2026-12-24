@@ -4,8 +4,10 @@ Fail your build, or ask your coding agent, when a vulnerability attackers are **
 
 ## GitHub Action
 
+`v1` follows the latest 1.x release; exact tags such as `v1.0.2` do not move.
+
 ```yaml
-- uses: briefbeforecoffee/kev-gate@v1.0.1
+- uses: briefbeforecoffee/kev-gate@v1.0.2
   with:
     watch: "openssh, nginx, fortinet"   # or watch-file: .kev-watch (one name per line)
     days: 7                             # look back 1-30 days
@@ -24,7 +26,7 @@ The step fails when a matching flaw was added in the window and writes a summary
 Needs Node 18+. Add to your MCP client config:
 
 ```json
-{ "mcpServers": { "brief-before-coffee": { "command": "npx", "args": ["-y", "-p", "kev-gate@1.0.1", "kev-gate-mcp"] } } }
+{ "mcpServers": { "brief-before-coffee": { "command": "npx", "args": ["-y", "-p", "kev-gate@1.0.2", "kev-gate-mcp"] } } }
 ```
 
 Tools: `recent_exploited_flaws`, `check_stack`, `lookup_cve`. Try: "Check my stack (openssh, nginx, fortinet) against the exploited-flaw list and tell me what to patch first."

@@ -5,7 +5,7 @@ Fail your build, or ask your coding agent, when a vulnerability attackers are **
 ## GitHub Action
 
 ```yaml
-- uses: briefbeforecoffee/kev-gate@v1.0.1.0.1
+- uses: briefbeforecoffee/kev-gate@v1.0.1
   with:
     watch: "openssh, nginx, fortinet"   # or watch-file: .kev-watch (one name per line)
     days: 7                             # look back 1-30 days

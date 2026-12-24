@@ -70,10 +70,16 @@ async function call(name, a = {}) {
   if (name === "lookup_cve") {
     const id = String(a.cve || "").trim().toUpperCase();
     if (!/^CVE-\d{4}-\d{4,}$/.test(id)) return text("That does not look like a CVE id (expected CVE-YYYY-NNNN).");
-    let all, note = "";
-    try { all = await fullCatalogue(); } catch { all = (await recent()).items; note = " (CISA full catalogue unreachable; searched the last 30 days only)"; }
-    const hit = match(all, [], [id]);
-    return text(hit.length ? rows(hit) : `${id} is not on the CISA Known Exploited Vulnerabilities list${note}. That is not proof it is safe to ignore.`);
+    let hit;
+    try { hit = match(await fullCatalogue(), [], [id]); }
+    catch (e) {
+      // The feed holds only the last 30 days: it can confirm a listing, never rule one out.
+      const unknown = `${id}: status UNKNOWN. The full CISA catalogue could not be read (${clean(e.message)}).`;
+      try { hit = match((await recent()).items, [], [id]); }
+      catch (f) { throw new Error(`${unknown} The 30-day feed failed too: ${f.message}`); }
+      if (!hit.length) return { ...text(`${unknown} It was not among the last 30 days' additions, but it may have been listed earlier. Retry later or check https://www.cisa.gov/known-exploited-vulnerabilities-catalog`), isError: true };
+    }
+    return text(hit.length ? rows(hit) : `${id} is not on the CISA Known Exploited Vulnerabilities list. That is not proof it is safe to ignore.`);
   }
   throw new Error(`Unknown tool ${name}`);
 }

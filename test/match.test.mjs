@@ -8,7 +8,12 @@ const found = (term, product) => match([item(product)], [term]).length === 1;
 test("a term does not match in the middle of a word", () => {
   assert.equal(found("ios", "BIOS"), false);
   assert.equal(found("ios", "FortiOS"), false);
-  assert.equal(found("ssl", "OpenSSL"), false);
+});
+
+test("a capital after a lowercase letter starts a word", () => {
+  assert.equal(found("ssl", "OpenSSL"), true);
+  assert.equal(found("php", "ThinkPHP"), true);
+  assert.equal(found("openssl", "OpenSSL"), true);
 });
 
 test("a term matches at the start of the text, after a space or after punctuation", () => {

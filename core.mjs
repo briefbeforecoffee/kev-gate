@@ -37,7 +37,8 @@ export function sinceDate(days, now = new Date()) {
 }
 
 /** Keep items matching any term (case-insensitive, in vendor, product, name) or CVE id.
- *  A term must start a word ("ios" skips "BIOS") but may end inside one ("log4j" finds "Log4j2");
+ *  A term must start a word ("ios" skips "BIOS") but may end inside one ("log4j" finds "Log4j2").
+ *  A capital after a lowercase letter also starts a word ("ssl" finds "OpenSSL");
  *  a term starting with punctuation (".net") matches anywhere. */
 export function match(items, terms = [], cves = []) {
   const t = terms.map((s) => s.trim().toLowerCase()).filter(Boolean);
@@ -46,8 +47,9 @@ export function match(items, terms = [], cves = []) {
   const patterns = t.map((x) => new RegExp(
     (/^[\p{L}\p{N}]/u.test(x) ? "(?<![\\p{L}\\p{N}])" : "") + x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "u")); // terms are literal text
   return items.filter((i) => {
-    const text = `${i.vendor} ${i.product} ${i.name}`.toLowerCase();
-    return c.has(i.cve.toUpperCase()) || patterns.some((p) => p.test(text));
+    const text = `${i.vendor} ${i.product} ${i.name}`;
+    const split = text.replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ");
+    return c.has(i.cve.toUpperCase()) || patterns.some((p) => p.test(text.toLowerCase()) || p.test(split.toLowerCase()));
   });
 }
 

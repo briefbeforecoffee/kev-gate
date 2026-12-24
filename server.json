@@ -7,12 +7,12 @@
     "source": "github"
   },
   "websiteUrl": "https://briefbeforecoffee.com/api",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "kev-gate",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "transport": {
         "type": "stdio"
       }

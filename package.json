@@ -1,6 +1,6 @@
 {
   "name": "kev-gate",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Free MCP server and GitHub Action: actively exploited vulnerabilities (CISA KEV) from Brief Before Coffee",
   "type": "module",
   "bin": {

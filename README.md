@@ -28,7 +28,7 @@ Tools: `recent_exploited_flaws`, `check_stack`, `lookup_cve`. Try: "Check my sta
 
 ## The API
 
-`GET https://briefbeforecoffee.com/api/v1/exploited?days=7&vendor=fortinet` returns `{catalogVersion, days, count, items[]}` with `cve, vendor, product, name, added, due, ransomware, advisory`. v1 is stable; docs and versioning promise: https://briefbeforecoffee.com/api
+`GET https://briefbeforecoffee.com/api/v1/exploited?days=7&vendor=fortinet` (rolling 30 days, refreshed hourly; `&limit=50` paginates with a `next` link; `&include=advice` adds a ready-made agent prompt per flaw) returns `{catalogVersion, days, count, items[]}` with `cve, vendor, product, name, added, due, ransomware, advisory`. v1 is stable; docs and versioning promise: https://briefbeforecoffee.com/api
 
 ## Security notes
 

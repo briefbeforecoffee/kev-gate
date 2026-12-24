@@ -21,7 +21,7 @@ The step fails when a matching flaw was added in the window and writes a summary
 Needs Node 18+. Add to your MCP client config:
 
 ```json
-{ "mcpServers": { "brief-before-coffee": { "command": "npx", "args": ["-y", "github:briefbeforecoffee/kev-gate#v1.0.1"] } } }
+{ "mcpServers": { "brief-before-coffee": { "command": "npx", "args": ["-y", "-p", "kev-gate@1.0.1", "kev-gate-mcp"] } } }
 ```
 
 Tools: `recent_exploited_flaws`, `check_stack`, `lookup_cve`. Try: "Check my stack (openssh, nginx, fortinet) against the exploited-flaw list and tell me what to patch first."

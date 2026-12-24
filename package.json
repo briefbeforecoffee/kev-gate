@@ -1,3 +1,38 @@
-{ "name": "kev-gate", "version": "1.0.0", "description": "GitHub Action and MCP server: actively exploited vulnerabilities from Brief Before Coffee", "type": "module",
-  "bin": { "kev-gate-mcp": "mcp/server.mjs" }, "files": ["core.mjs", "gate.mjs", "mcp"], "engines": { "node": ">=18" }, "license": "MIT",
-  "homepage": "https://briefbeforecoffee.com/api", "repository": "github:briefbeforecoffee/kev-gate" }
+{
+  "name": "kev-gate",
+  "version": "1.0.1",
+  "description": "Free MCP server and GitHub Action: actively exploited vulnerabilities (CISA KEV) from Brief Before Coffee",
+  "type": "module",
+  "bin": {
+    "kev-gate-mcp": "mcp/server.mjs"
+  },
+  "files": [
+    "core.mjs",
+    "gate.mjs",
+    "mcp",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "homepage": "https://briefbeforecoffee.com/api",
+  "repository": "github:briefbeforecoffee/kev-gate",
+  "mcpName": "com.briefbeforecoffee/kev-gate",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "security",
+    "vulnerability",
+    "cisa",
+    "kev",
+    "exploited"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "bugs": {
+    "url": "https://github.com/briefbeforecoffee/kev-gate/issues"
+  }
+}

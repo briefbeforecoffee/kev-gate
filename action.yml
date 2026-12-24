@@ -6,6 +6,7 @@ inputs:
   watch-file: { description: "File with one vendor/product per line", required: false, default: "" }
   days: { description: "Look back this many days (1-30)", required: false, default: "7" }
   fail-on: { description: "new (any match), ransomware (only ransomware-linked) or never (report only)", required: false, default: "new" }
+  on-error: { description: "What to do if the feed cannot be read: fail (default, a gate must not pass blind) or warn", required: false, default: "fail" }
   ignore: { description: "Comma-separated CVE ids you have assessed and accepted", required: false, default: "" }
 outputs:
   count: { description: "Number of matching flaws", value: "${{ steps.gate.outputs.count }}" }
@@ -20,4 +21,5 @@ runs:
         DAYS: ${{ inputs.days }}
         FAIL_ON: ${{ inputs.fail-on }}
         IGNORE: ${{ inputs.ignore }}
+        ON_ERROR: ${{ inputs.on-error }}
       run: node "${{ github.action_path }}/gate.mjs"

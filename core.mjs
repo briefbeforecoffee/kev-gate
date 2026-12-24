@@ -3,15 +3,22 @@ export const FEED = process.env.BBC_KEV_URL || "https://briefbeforecoffee.com/ap
 export const CISA = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
 const UA = "brief-before-coffee-kev-tools/1.0";
 
+const cache = new Map(); // url -> { at, data }; 5 minutes, so an agent session does not re-download
 async function getJson(url) {
-  const r = await fetch(url, { headers: { "user-agent": UA, accept: "application/json" } });
+  const hit = cache.get(url);
+  if (hit && Date.now() - hit.at < 300000) return hit.data;
+  const r = await fetch(url, { headers: { "user-agent": UA, accept: "application/json" }, signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(`${url} returned HTTP ${r.status}`);
-  return r.json();
+  const data = await r.json();
+  cache.set(url, { at: Date.now(), data });
+  return data;
 }
 
 /** Last 30 days of exploited flaws from the Brief Before Coffee feed. */
 export async function recent() {
   const d = await getJson(FEED);
+  // A feed that could not read its source must never look like "no flaws found".
+  if (!Array.isArray(d.items) || d.catalogVersion === "unavailable") throw new Error("the feed has no data right now (upstream unavailable)");
   return { catalogVersion: d.catalogVersion, days: d.days, items: d.items || [] };
 }
 
@@ -39,7 +46,10 @@ export function match(items, terms = [], cves = []) {
     t.some((x) => `${i.vendor} ${i.product} ${i.name}`.toLowerCase().includes(x)));
 }
 
+const clean = (s) => String(s ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 300); // feed text is untrusted: one line, no control characters
+
 export function line(i) {
+  i = Object.fromEntries(Object.entries(i).map(([k, v]) => [k, clean(v)]));
   return `${i.cve} | ${i.vendor} ${i.product} | added ${i.added}, fix due ${i.due}` +
     `${i.ransomware === "Known" ? " | used in ransomware" : ""}${i.advisory ? ` | fix: ${i.advisory}` : ""}`;
 }

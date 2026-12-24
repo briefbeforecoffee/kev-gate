@@ -28,12 +28,15 @@ const TOOLS = [
 
 const text = (s) => ({ content: [{ type: "text", text: s }] });
 
+const strs = (v) => (Array.isArray(v) ? v : typeof v === "string" ? v.split(",") : []).filter((x) => typeof x === "string").slice(0, 50);
+
 async function call(name, a = {}) {
+  if (a === null || typeof a !== "object") a = {};
   if (name === "recent_exploited_flaws") {
     const days = Math.min(Math.max(Number(a.days) || 7, 1), 30);
     const { items, catalogVersion } = await recent();
     let r = items.filter((i) => i.added >= sinceDate(days));
-    r = match(r, a.keyword ? [a.keyword] : []);
+    r = match(r, strs(a.keyword));
     if (a.ransomware_only) r = r.filter((i) => i.ransomware === "Known");
     r.sort((x, y) => y.added.localeCompare(x.added));
     return text(`${r.length} exploited flaw(s) in the last ${days} days (catalogue ${catalogVersion}). Source: Brief Before Coffee, https://briefbeforecoffee.com/exploited\n` + r.map(line).join("\n"));
@@ -41,10 +44,12 @@ async function call(name, a = {}) {
   if (name === "check_stack") {
     const days = Math.min(Math.max(Number(a.days) || 30, 1), 30);
     const { items } = await recent();
-    const r = match(items.filter((i) => i.added >= sinceDate(days)), a.products || []);
+    const terms = strs(a.products).filter((t) => t.trim().length >= 3);
+    if (!terms.length) return text("Give at least one vendor or product name of 3+ characters, e.g. [\"openssh\", \"fortinet\"].");
+    const r = match(items.filter((i) => i.added >= sinceDate(days)), terms);
     return text(r.length
       ? `${r.length} possible match(es). Confirm your version against each vendor advisory before acting; matching is by name only.\n` + r.map(line).join("\n") + "\nPlain-English weekly round-up: https://briefbeforecoffee.com"
-      : `No actively exploited flaws matching ${JSON.stringify(a.products)} were added in the last ${days} days.`);
+      : `No actively exploited flaws matching ${JSON.stringify(strs(a.products))} were added in the last ${days} days.`);
   }
   if (name === "lookup_cve") {
     const id = String(a.cve || "").trim().toUpperCase();

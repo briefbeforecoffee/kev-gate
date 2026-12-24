@@ -11,6 +11,7 @@ Fail your build, or ask your coding agent, when a vulnerability attackers are **
     days: 7                             # look back 1-30 days
     fail-on: new                        # new | ransomware | never
     ignore: CVE-2026-0000               # CVEs you have assessed and accepted
+    on-error: fail                      # fail (default) or warn if the feed is unreachable
 ```
 
 The step fails when a matching flaw was added in the window and writes a summary on the run page. See `examples/exploited-flaw-gate.yml`.
@@ -20,7 +21,7 @@ The step fails when a matching flaw was added in the window and writes a summary
 Needs Node 18+. Add to your MCP client config:
 
 ```json
-{ "mcpServers": { "brief-before-coffee": { "command": "npx", "args": ["-y", "github:briefbeforecoffee/kev-gate"] } } }
+{ "mcpServers": { "brief-before-coffee": { "command": "npx", "args": ["-y", "github:briefbeforecoffee/kev-gate#v1"] } } }
 ```
 
 Tools: `recent_exploited_flaws`, `check_stack`, `lookup_cve`. Try: "Check my stack (openssh, nginx, fortinet) against the exploited-flaw list and tell me what to patch first."
@@ -28,6 +29,12 @@ Tools: `recent_exploited_flaws`, `check_stack`, `lookup_cve`. Try: "Check my sta
 ## The API
 
 `GET https://briefbeforecoffee.com/api/v1/exploited?days=7&vendor=fortinet` returns `{catalogVersion, days, count, items[]}` with `cve, vendor, product, name, added, due, ransomware, advisory`. v1 is stable; docs and versioning promise: https://briefbeforecoffee.com/api
+
+## Security notes
+
+- No dependencies, no install scripts. Pin the Action to a full commit SHA if your policy requires it.
+- Feed text is treated as untrusted: it is stripped of control characters before being shown, and the Action never executes it.
+- Watch terms under 3 characters are ignored (they match far too much).
 
 ## Limits, honestly
 

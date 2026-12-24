@@ -4,6 +4,8 @@ Fail your build, or ask your coding agent, when a vulnerability attackers are **
 
 ## GitHub Action
 
+`v1` follows the latest 1.x release; exact tags such as `v1.0.2` do not move.
+
 ```yaml
 - uses: briefbeforecoffee/kev-gate@v1.0.2
   with:

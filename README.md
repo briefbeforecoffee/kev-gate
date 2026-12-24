@@ -38,7 +38,7 @@ Tools: `recent_exploited_flaws`, `check_stack`, `lookup_cve`. Try: "Check my sta
 
 ## Limits, honestly
 
-- Matching is by vendor/product **name**, not your exact version. A hit means "look now", then fix it or add the CVE to `ignore`. For exact version matching use Dependabot, OSV-Scanner or similar.
+- Matching is by vendor/product **name**, not your exact version. A hit means "look now", then fix it or add the CVE to `ignore`. For exact version matching use Dependabot, OSV-Scanner or similar. A term must start a word (`log4j` finds Log4j2; punctuation-led terms like `.net` match anywhere), so `ios` does not find FortiOS and `ssl` does not find OpenSSL: list the full product name instead.
 - The feed holds the last 30 days; `lookup_cve` checks CISA's full catalogue directly.
 - General information, not security advice. MIT licence, no warranty.
 

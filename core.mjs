@@ -36,14 +36,19 @@ export function sinceDate(days, now = new Date()) {
   return new Date(now.getTime() - days * 86400000).toISOString().slice(0, 10);
 }
 
-/** Keep items matching any term (case-insensitive substring of vendor, product, name) or CVE id. */
+/** Keep items matching any term (case-insensitive, in vendor, product, name) or CVE id.
+ *  A term must start a word ("ios" skips "BIOS") but may end inside one ("log4j" finds "Log4j2");
+ *  a term starting with punctuation (".net") matches anywhere. */
 export function match(items, terms = [], cves = []) {
   const t = terms.map((s) => s.trim().toLowerCase()).filter(Boolean);
   const c = new Set(cves.map((s) => s.trim().toUpperCase()).filter(Boolean));
   if (!t.length && !c.size) return items;
-  return items.filter((i) =>
-    c.has(i.cve.toUpperCase()) ||
-    t.some((x) => `${i.vendor} ${i.product} ${i.name}`.toLowerCase().includes(x)));
+  const patterns = t.map((x) => new RegExp(
+    (/^[\p{L}\p{N}]/u.test(x) ? "(?<![\\p{L}\\p{N}])" : "") + x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "u")); // terms are literal text
+  return items.filter((i) => {
+    const text = `${i.vendor} ${i.product} ${i.name}`.toLowerCase();
+    return c.has(i.cve.toUpperCase()) || patterns.some((p) => p.test(text));
+  });
 }
 
 const clean = (s) => String(s ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 300); // feed text is untrusted: one line, no control characters
